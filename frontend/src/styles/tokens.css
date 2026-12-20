@@ -1,0 +1,100 @@
+:root {
+  color-scheme: light;
+
+  /* Brand & Sidebar (Deep Navy) */
+  --color-navy-950: #0a1624;
+  --color-navy-900: #0f1f33;
+  --color-navy-800: #162b45;
+  --color-navy-700: #1e3756;
+  --color-sidebar-text: #dce6f2;
+  --color-sidebar-muted: #93a9c2;
+  --color-sidebar-active-bg: #17344d;
+  --color-sidebar-border: #203957;
+
+  /* Primary Accent (Teal) */
+  --color-accent: #0d8a8a;
+  --color-accent-hover: #0a6f6f;
+  --color-accent-light: #18a6a6;
+  --color-accent-soft: #e6f4f4;
+  --color-accent-border: #b5dede;
+
+  /* Neutrals & Surfaces */
+  --color-bg: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8fafc;
+  --color-surface-muted: #eef2f6;
+  --color-border: #dfe5ec;
+  --color-border-strong: #c8d2de;
+
+  /* Typography Colors */
+  --color-text: #142232;
+  --color-text-secondary: #3f5266;
+  --color-text-muted: #607285;
+
+  /* Semantic Status Colors */
+  --color-ok-text: #166534;
+  --color-ok-bg: #ecfdf3;
+  --color-ok-border: #bbf7d0;
+  --color-ok-dot: #16a34a;
+
+  --color-pending-text: #854d0e;
+  --color-pending-bg: #fefce8;
+  --color-pending-border: #fde68a;
+  --color-pending-dot: #ca8a04;
+
+  --color-error-text: #991b1b;
+  --color-error-bg: #fef2f2;
+  --color-error-border: #fecaca;
+  --color-error-dot: #dc2626;
+
+  --color-neutral-text: #475569;
+  --color-neutral-bg: #f1f5f9;
+  --color-neutral-border: #cbd5e1;
+  --color-neutral-dot: #64748b;
+
+  /* Typography */
+  --font-sans:
+    "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 31, 51, 0.04);
+  --shadow-sm: 0 2px 6px rgba(15, 31, 51, 0.06);
+  --shadow-drawer: 0 12px 32px rgba(10, 22, 36, 0.28);
+
+  /* Layout Dimensions */
+  --sidebar-width: 256px;
+  --sidebar-collapsed-width: 72px;
+  --topbar-height: 64px;
+
+  /* Z-index layers */
+  --z-topbar: 20;
+  --z-sidebar: 30;
+  --z-backdrop: 35;
+  --z-drawer: 40;
+}
