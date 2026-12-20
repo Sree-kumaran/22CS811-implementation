@@ -25,9 +25,9 @@ describe("navigation configuration", () => {
     }
   });
 
-  it("marks only Dashboard and System Status as implemented", () => {
+  it("marks only Dashboard, Dataset Preparation, and System Status as implemented", () => {
     const implemented = NAV_ITEMS.filter((item) => item.implemented).map((item) => item.id);
-    assert.deepEqual(implemented, ["dashboard", "status"]);
+    assert.deepEqual(implemented, ["dashboard", "datasets", "status"]);
   });
 
   it("resolves hash routes safely and falls back to dashboard", () => {

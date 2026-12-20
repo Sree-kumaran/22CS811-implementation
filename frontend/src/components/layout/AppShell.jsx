@@ -7,6 +7,8 @@ export default function AppShell({
   activeRoute,
   currentNavItem,
   healthState,
+  theme,
+  onToggleTheme,
   onNavigate,
   children,
 }) {
@@ -46,6 +48,8 @@ export default function AppShell({
         <TopBar
           currentNavItem={currentNavItem}
           healthState={healthState}
+          theme={theme}
+          onToggleTheme={onToggleTheme}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onNavigate={handleNavigate}
         />

@@ -28,6 +28,15 @@ export const NAV_ITEMS = [
     ],
   },
   {
+    id: "datasets",
+    label: "Dataset Preparation",
+    section: "primary",
+    icon: "database",
+    implemented: true,
+    description:
+      "Data-readiness audit, temporal alignment, feature engineering, and leakage-free LSTM/ConvLSTM dataset preparation.",
+  },
+  {
     id: "forecasting",
     label: "Forecasting",
     section: "primary",

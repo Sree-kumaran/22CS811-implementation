@@ -1,4 +1,5 @@
 import { Database, Plug, RefreshCw, Server } from "lucide-react";
+import DataPipelineCard from "../components/environment/DataPipelineCard.jsx";
 import DataTableShell from "../components/ui/DataTableShell.jsx";
 import ErrorPanel from "../components/ui/ErrorPanel.jsx";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton.jsx";
@@ -116,7 +117,9 @@ export default function SystemStatusPage({ healthInfo }) {
           />
         )}
 
-        {state === "ready" && health && (
+        <DataPipelineCard />
+
+      {state === "ready" && health && (
           <div className="status-details">
             <div className="status-banner-ok">
               <Server size={18} aria-hidden="true" />
@@ -155,6 +158,8 @@ export default function SystemStatusPage({ healthInfo }) {
           </div>
         )}
       </SectionCard>
+
+      <DataPipelineCard />
 
       {state === "ready" && health && (
         <>

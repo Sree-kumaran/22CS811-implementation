@@ -6,7 +6,9 @@ import {
   getRouteFromHash,
 } from "./config/navigation.js";
 import { useBackendHealth } from "./hooks/useBackendHealth.js";
+import { useTheme } from "./hooks/useTheme.js";
 import DashboardPage from "./pages/DashboardPage.jsx";
+import DatasetPreparationPage from "./pages/DatasetPreparationPage.jsx";
 import PlaceholderPage from "./pages/PlaceholderPage.jsx";
 import SystemStatusPage from "./pages/SystemStatusPage.jsx";
 
@@ -15,6 +17,7 @@ export default function App() {
     getRouteFromHash(window.location.hash)
   );
   const healthInfo = useBackendHealth();
+  const { theme, toggleTheme } = useTheme();
 
   const navigate = useCallback((routeId) => {
     const resolved = findNavItem(routeId).id;
@@ -39,6 +42,9 @@ export default function App() {
     if (activeRoute === "dashboard") {
       return <DashboardPage healthInfo={healthInfo} onNavigate={navigate} />;
     }
+    if (activeRoute === "datasets") {
+      return <DatasetPreparationPage />;
+    }
     if (activeRoute === "status") {
       return <SystemStatusPage healthInfo={healthInfo} />;
     }
@@ -50,6 +56,8 @@ export default function App() {
       activeRoute={activeRoute}
       currentNavItem={currentNavItem}
       healthState={healthInfo.state}
+      theme={theme}
+      onToggleTheme={toggleTheme}
       onNavigate={navigate}
     >
       {renderPage()}

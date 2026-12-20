@@ -497,6 +497,27 @@ summary:focus-visible,
   flex-shrink: 0;
 }
 
+.topbar-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.topbar-theme-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background-color: var(--color-surface-subtle);
+}
+
 .topbar-status-btn {
   display: inline-flex;
   align-items: center;
@@ -876,23 +897,23 @@ summary:focus-visible,
 .viz-chart-grid {
   background-color: var(--color-surface-subtle);
   background-image:
-    linear-gradient(to right, rgba(200, 210, 222, 0.35) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(200, 210, 222, 0.35) 1px, transparent 1px);
+    linear-gradient(to right, var(--color-chart-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-chart-grid-line) 1px, transparent 1px);
   background-size: 48px 40px;
 }
 
 .viz-map-grid {
-  background-color: #f3f7f9;
+  background-color: var(--color-map-bg);
   background-image:
-    linear-gradient(to right, rgba(13, 138, 138, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(13, 138, 138, 0.08) 1px, transparent 1px);
+    linear-gradient(to right, var(--color-map-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-map-grid-line) 1px, transparent 1px);
   background-size: 36px 36px;
 }
 
 .viz-overlay-card {
   max-width: 340px;
   text-align: center;
-  background-color: rgba(255, 255, 255, 0.94);
+  background-color: var(--color-viz-overlay-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--space-4) var(--space-5);
@@ -1039,7 +1060,12 @@ summary:focus-visible,
 .skeleton-line {
   height: 14px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, #e8edf2 25%, #f3f6f9 50%, #e8edf2 75%);
+  background: linear-gradient(
+    90deg,
+    var(--color-skeleton-base) 25%,
+    var(--color-skeleton-shine) 50%,
+    var(--color-skeleton-base) 75%
+  );
   background-size: 200% 100%;
   animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
@@ -1180,6 +1206,61 @@ summary:focus-visible,
   border-radius: var(--radius-md);
   color: var(--color-ok-text);
   font-size: var(--text-sm);
+}
+
+.status-banner-warn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-pending-bg);
+  border: 1px solid var(--color-pending-border);
+  border-radius: var(--radius-md);
+  color: var(--color-pending-text);
+  font-size: var(--text-sm);
+}
+
+.pipeline-bounds-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.readiness-box {
+  padding: var(--space-4);
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
+
+.readiness-box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.compact-reason-list {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.2rem;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  display: grid;
+  gap: 0.25rem;
+}
+
+.prep-form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.prep-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
 .detail-grid {
@@ -1508,6 +1589,22 @@ summary:focus-visible,
   color: var(--color-text-secondary);
 }
 
+.pipeline-ingest-form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.pipeline-ingest-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
 /* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
@@ -1607,7 +1704,28 @@ summary:focus-visible,
     display: none;
   }
 
-  .topbar-status-btn {
+  .topbar-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.topbar-theme-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background-color: var(--color-surface-subtle);
+}
+
+.topbar-status-btn {
     padding: 0 var(--space-2);
   }
 

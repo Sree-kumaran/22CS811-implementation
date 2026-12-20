@@ -269,90 +269,135 @@ class NasaPowerClient:
         )
         normalized_community = community.strip().upper()
 
-        query_params = {
-            "start": start_date.strftime("%Y%m%d"),
-            "end": end_date.strftime("%Y%m%d"),
-            "latitude-min": lat_min,
-            "latitude-max": lat_max,
-            "longitude-min": lon_min,
-            "longitude-max": lon_max,
-            "community": normalized_community,
-            "parameters": ",".join(normalized_params),
-            "format": "JSON",
-        }
-
         # NASA POWER does not use or accept an API key.
+        # Note: The regional daily endpoint accepts at most 1 parameter per HTTP submission,
+        # so we fetch each requested parameter individually and merge the normalized output.
         headers = {"Accept": "application/json"}
 
-        start = time.monotonic()
-        try:
-            if self._http_client is not None:
-                response = self._http_client.get(
-                    self._base_url,
-                    params=query_params,
-                    headers=headers,
-                    timeout=self._timeout,
-                )
-            else:
-                with httpx.Client(timeout=self._timeout) as client:
-                    response = client.get(
-                        self._base_url, params=query_params, headers=headers
+        merged_metadata: dict[str, WeatherParameterMeta] = {}
+        merged_records: list[WeatherRecord] = []
+        merged_daily_summary: list[DailyParameterSummary] = []
+        unique_grid_points: set[tuple[float | None, float | None]] = set()
+        source_title: str | None = None
+        fill_value = NASA_POWER_DEFAULT_FILL_VALUE
+
+        for param_code in normalized_params:
+            query_params = {
+                "start": start_date.strftime("%Y%m%d"),
+                "end": end_date.strftime("%Y%m%d"),
+                "latitude-min": lat_min,
+                "latitude-max": lat_max,
+                "longitude-min": lon_min,
+                "longitude-max": lon_max,
+                "community": normalized_community,
+                "parameters": param_code,
+                "format": "JSON",
+            }
+
+            start = time.monotonic()
+            try:
+                if self._http_client is not None:
+                    response = self._http_client.get(
+                        self._base_url,
+                        params=query_params,
+                        headers=headers,
+                        timeout=self._timeout,
                     )
-        except httpx.TimeoutException as exc:
-            logger.warning("NASA POWER request timed out")
-            raise ProviderTimeoutError(
-                provider="nasa_power",
-                message=(
-                    "NASA POWER API request timed out. Try a smaller date range "
-                    "or retry shortly."
+                else:
+                    with httpx.Client(timeout=self._timeout) as client:
+                        response = client.get(
+                            self._base_url, params=query_params, headers=headers
+                        )
+            except httpx.TimeoutException as exc:
+                logger.warning("NASA POWER request timed out: param=%s", param_code)
+                raise ProviderTimeoutError(
+                    provider="nasa_power",
+                    message=(
+                        "NASA POWER API request timed out. Try a smaller date range "
+                        "or retry shortly."
+                    ),
+                ) from exc
+            except httpx.RequestError as exc:
+                logger.warning(
+                    "NASA POWER network error: param=%s error=%s",
+                    param_code,
+                    type(exc).__name__,
+                )
+                raise ProviderUpstreamError(
+                    provider="nasa_power",
+                    message="Unable to connect to NASA POWER API due to a network error.",
+                ) from exc
+
+            elapsed_ms = (time.monotonic() - start) * 1000
+            logger.info(
+                "NASA POWER request completed: status=%d elapsed_ms=%.0f param=%s",
+                response.status_code,
+                elapsed_ms,
+                param_code,
+            )
+
+            if response.status_code == 429:
+                raise ProviderRateLimitError(
+                    provider="nasa_power",
+                    message="NASA POWER API rate limit reached. Please wait before retrying.",
+                )
+            if response.status_code >= 400:
+                upstream_detail = ""
+                try:
+                    err_json = response.json()
+                    if isinstance(err_json, dict) and isinstance(err_json.get("messages"), list):
+                        msgs = [str(m).strip() for m in err_json["messages"] if str(m).strip()]
+                        if msgs:
+                            upstream_detail = f" ({'; '.join(msgs[:2])})"
+                except ValueError:
+                    pass
+                raise ProviderUpstreamError(
+                    provider="nasa_power",
+                    message=(
+                        f"NASA POWER API returned an upstream HTTP {response.status_code} "
+                        f"error{upstream_detail}."
+                    ),
+                )
+
+            try:
+                payload = response.json()
+            except ValueError as exc:
+                logger.warning("NASA POWER returned invalid JSON: param=%s", param_code)
+                raise ProviderUpstreamError(
+                    provider="nasa_power",
+                    message="NASA POWER API returned malformed JSON.",
+                ) from exc
+
+            if not isinstance(payload, dict):
+                raise ProviderUpstreamError(
+                    provider="nasa_power",
+                    message="NASA POWER API returned an unexpected response structure.",
+                )
+
+            partial = self._parse_payload(
+                payload=payload,
+                bounds=WeatherRegionBounds(
+                    lat_min=lat_min,
+                    lat_max=lat_max,
+                    lon_min=lon_min,
+                    lon_max=lon_max,
                 ),
-            ) from exc
-        except httpx.RequestError as exc:
-            logger.warning("NASA POWER network error: error=%s", type(exc).__name__)
-            raise ProviderUpstreamError(
-                provider="nasa_power",
-                message="Unable to connect to NASA POWER API due to a network error.",
-            ) from exc
-
-        elapsed_ms = (time.monotonic() - start) * 1000
-        logger.info(
-            "NASA POWER request completed: status=%d elapsed_ms=%.0f params=%s",
-            response.status_code,
-            elapsed_ms,
-            ",".join(normalized_params),
-        )
-
-        if response.status_code == 429:
-            raise ProviderRateLimitError(
-                provider="nasa_power",
-                message="NASA POWER API rate limit reached. Please wait before retrying.",
+                start_date=start_date.isoformat(),
+                end_date=end_date.isoformat(),
+                community=normalized_community,
+                requested_params=[param_code],
             )
-        if response.status_code >= 400:
-            raise ProviderUpstreamError(
-                provider="nasa_power",
-                message=(
-                    f"NASA POWER API returned an upstream HTTP {response.status_code} error."
-                ),
-            )
+            source_title = source_title or partial.source_title
+            fill_value = partial.fill_value
+            merged_metadata.update(partial.parameters_metadata)
+            merged_records.extend(partial.records)
+            merged_daily_summary.extend(partial.daily_summary)
+            for rec in partial.records:
+                unique_grid_points.add((rec.latitude, rec.longitude))
 
-        try:
-            payload = response.json()
-        except ValueError as exc:
-            logger.warning("NASA POWER returned invalid JSON")
-            raise ProviderUpstreamError(
-                provider="nasa_power",
-                message="NASA POWER API returned malformed JSON.",
-            ) from exc
-
-        if not isinstance(payload, dict):
-            raise ProviderUpstreamError(
-                provider="nasa_power",
-                message="NASA POWER API returned an unexpected response structure.",
-            )
-
-        return self._parse_payload(
-            payload=payload,
-            bounds=WeatherRegionBounds(
+        merged_daily_summary.sort(key=lambda item: (item.date, item.parameter))
+        return NasaPowerResult(
+            region_bounds=WeatherRegionBounds(
                 lat_min=lat_min,
                 lat_max=lat_max,
                 lon_min=lon_min,
@@ -361,7 +406,12 @@ class NasaPowerClient:
             start_date=start_date.isoformat(),
             end_date=end_date.isoformat(),
             community=normalized_community,
-            requested_params=normalized_params,
+            grid_points_count=len(unique_grid_points),
+            fill_value=fill_value,
+            parameters_metadata=merged_metadata,
+            records=merged_records,
+            daily_summary=merged_daily_summary,
+            source_title=source_title,
         )
 
     def _parse_payload(

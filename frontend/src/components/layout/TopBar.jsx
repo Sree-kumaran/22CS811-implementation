@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRight, Menu, Search, Server } from "lucide-react";
+import { ChevronRight, Menu, Moon, Search, Server, Sun } from "lucide-react";
 import { APP_SHORT_NAME } from "../../config/navigation.js";
 import StatusBadge from "../ui/StatusBadge.jsx";
 
@@ -16,9 +16,12 @@ function getSystemStatusIndicator(healthState) {
 export default function TopBar({
   currentNavItem,
   healthState,
+  theme,
+  onToggleTheme,
   onOpenMobileMenu,
   onNavigate,
 }) {
+  const isDark = theme === "dark";
   const [searchQuery, setSearchQuery] = useState("");
   const [searchNotice, setSearchNotice] = useState(false);
 
@@ -90,6 +93,17 @@ export default function TopBar({
           <StatusBadge tone="accent" showDot className="topbar-data-badge">
             On-demand provider APIs
           </StatusBadge>
+
+          <button
+            type="button"
+            className="topbar-theme-btn"
+            onClick={onToggleTheme}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            aria-pressed={isDark}
+            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {isDark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+          </button>
 
           <button
             type="button"

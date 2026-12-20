@@ -330,6 +330,46 @@ def test_nasa_power_parses_regional_geojson_and_excludes_minus_999_sentinel() ->
     assert summary_by_date["2025-01-02"].missing_points == 2
 
 
+def test_nasa_power_fetches_one_parameter_per_request_and_merges() -> None:
+    requested_params: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        param = request.url.params["parameters"]
+        requested_params.append(param)
+        return httpx.Response(
+            200,
+            json={
+                "header": {"title": "NASA POWER", "fill_value": -999.0},
+                "parameters": {param: {"units": "C" if param == "T2M" else "%", "longname": param}},
+                "features": [
+                    {
+                        "geometry": {"type": "Point", "coordinates": [78.0, 11.0]},
+                        "properties": {"parameter": {param: {"20250101": 25.0 if param == "T2M" else 70.0}}},
+                    }
+                ],
+            },
+        )
+
+    client = NasaPowerClient(
+        settings=_make_settings(),
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    result = client.fetch_regional_daily(
+        start_date=date(2025, 1, 1),
+        end_date=date(2025, 1, 1),
+        lat_min=11.0,
+        lat_max=13.0,
+        lon_min=78.0,
+        lon_max=80.0,
+        parameters=["T2M", "RH2M"],
+    )
+
+    assert requested_params == ["T2M", "RH2M"]
+    assert result.grid_points_count == 1
+    assert set(result.parameters_metadata.keys()) == {"T2M", "RH2M"}
+    assert len(result.daily_summary) == 2
+
+
 def test_nasa_power_handles_timeout_http_error_and_bad_json() -> None:
     def timeout_handler(_request: httpx.Request) -> httpx.Response:
         raise httpx.ReadTimeout("slow")

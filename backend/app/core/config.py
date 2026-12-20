@@ -46,9 +46,19 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
     )
 
-    # Database (MongoDB) — persistence deferred to later increment
+    # Database (MongoDB)
     mongodb_uri: str = Field(default="mongodb://localhost:27017", min_length=1)
     mongodb_db_name: str = Field(default="air_quality_forecasting", min_length=1)
+    mongodb_server_selection_timeout_ms: int = Field(default=3000, ge=500, le=30000)
+
+    # Data pipeline, sliding window & retention settings
+    raw_data_retention_hours: int = Field(default=72, ge=1, le=8760)
+    data_freshness_hours: int = Field(default=24, ge=1, le=720)
+    meteorology_freshness_hours: int = Field(default=168, ge=1, le=2160)
+    aggregate_retention_days: int = Field(default=90, ge=1, le=3650)
+    aggregation_interval_minutes: int = Field(default=60, ge=5, le=1440)
+    max_ingestion_batch_size: int = Field(default=200, ge=1, le=2000)
+    future_timestamp_skew_minutes: int = Field(default=10, ge=0, le=1440)
 
     # OpenAQ API v3
     openaq_api_key: SecretStr | None = None
@@ -63,6 +73,9 @@ class Settings(BaseSettings):
     # Shared external HTTP timeout settings (seconds)
     external_connect_timeout_seconds: float = Field(default=5.0, gt=0, le=60)
     external_read_timeout_seconds: float = Field(default=20.0, gt=0, le=120)
+
+    # Derived dataset artifact storage (local versioned directory; never stores secrets)
+    dataset_artifacts_dir: str = Field(default="data/datasets", min_length=1)
 
     # Deferred provider placeholders
     openweather_api_key: SecretStr | None = None

@@ -92,9 +92,85 @@
   --sidebar-collapsed-width: 72px;
   --topbar-height: 64px;
 
+  /* Visualization & Skeleton Tokens */
+  --color-chart-grid-line: rgba(200, 210, 222, 0.35);
+  --color-map-bg: #f3f7f9;
+  --color-map-grid-line: rgba(13, 138, 138, 0.08);
+  --color-viz-overlay-bg: rgba(255, 255, 255, 0.94);
+  --color-skeleton-base: #e8edf2;
+  --color-skeleton-shine: #f3f6f9;
+
   /* Z-index layers */
   --z-topbar: 20;
   --z-sidebar: 30;
   --z-backdrop: 35;
   --z-drawer: 40;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Brand & Sidebar (Deepened Navy) */
+  --color-navy-950: #060d17;
+  --color-navy-900: #0a1422;
+  --color-navy-800: #112238;
+  --color-navy-700: #18304d;
+  --color-sidebar-text: #dce6f2;
+  --color-sidebar-muted: #8ea4be;
+  --color-sidebar-active-bg: #142f47;
+  --color-sidebar-border: #1b2f49;
+
+  /* Primary Accent (Luminous Teal for dark backgrounds) */
+  --color-accent: #14a3a3;
+  --color-accent-hover: #1ab8b8;
+  --color-accent-light: #2dd4d4;
+  --color-accent-soft: #102b33;
+  --color-accent-border: #1e4d59;
+
+  /* Neutrals & Surfaces */
+  --color-bg: #0c1420;
+  --color-surface: #121d2d;
+  --color-surface-subtle: #162336;
+  --color-surface-muted: #1b2b42;
+  --color-border: #24354c;
+  --color-border-strong: #324866;
+
+  /* Typography Colors */
+  --color-text: #e6edf5;
+  --color-text-secondary: #bccae0;
+  --color-text-muted: #8da0b8;
+
+  /* Semantic Status Colors */
+  --color-ok-text: #86efac;
+  --color-ok-bg: #0d2b1c;
+  --color-ok-border: #1e5638;
+  --color-ok-dot: #22c55e;
+
+  --color-pending-text: #fde047;
+  --color-pending-bg: #2c240c;
+  --color-pending-border: #5a4818;
+  --color-pending-dot: #eab308;
+
+  --color-error-text: #fca5a5;
+  --color-error-bg: #311417;
+  --color-error-border: #63262b;
+  --color-error-dot: #ef4444;
+
+  --color-neutral-text: #cbd5e1;
+  --color-neutral-bg: #1a2636;
+  --color-neutral-border: #31435c;
+  --color-neutral-dot: #94a3b8;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.36);
+  --shadow-drawer: 0 12px 32px rgba(0, 0, 0, 0.55);
+
+  /* Visualization & Skeleton Tokens */
+  --color-chart-grid-line: rgba(148, 163, 184, 0.16);
+  --color-map-bg: #112030;
+  --color-map-grid-line: rgba(45, 212, 212, 0.12);
+  --color-viz-overlay-bg: rgba(18, 29, 45, 0.94);
+  --color-skeleton-base: #1b2a3e;
+  --color-skeleton-shine: #253852;
 }

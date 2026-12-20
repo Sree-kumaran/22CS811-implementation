@@ -35,6 +35,8 @@ pnpm-debug.log*
 *.model
 data/raw/
 data/processed/
+data/datasets/
+backend/data/datasets/
 
 # Logs
 *.log

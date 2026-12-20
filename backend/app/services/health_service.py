@@ -22,7 +22,7 @@ def build_health_response(settings: Settings) -> HealthResponse:
             state="not_integrated",
             detail=(
                 f"Configured for database '{settings.mongodb_db_name}'; "
-                "connectivity check deferred to persistence increment."
+                "use GET /api/data/health for live MongoDB connectivity checks."
             ),
         ),
         external_providers={

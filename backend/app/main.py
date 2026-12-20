@@ -8,10 +8,11 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import environment, health, locations, providers
+from app.api.routes import data_pipeline, datasets, environment, health, locations, providers
 from app.api.schemas.environment import ErrorResponse
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
+from app.db.mongo import DatabaseUnavailableError
 from app.providers.exceptions import ProviderError
 
 logger = logging.getLogger(__name__)
@@ -66,10 +67,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         return JSONResponse(status_code=exc.status_code, content=body.model_dump())
 
+    @application.exception_handler(DatabaseUnavailableError)
+    async def handle_database_error(
+        _request: Request, exc: DatabaseUnavailableError
+    ) -> JSONResponse:
+        body = ErrorResponse(
+            error=type(exc).__name__,
+            provider="mongodb",
+            message=exc.message,
+        )
+        return JSONResponse(status_code=503, content=body.model_dump())
+
     application.include_router(health.router, prefix="/api")
     application.include_router(providers.router, prefix="/api")
     application.include_router(locations.router, prefix="/api")
     application.include_router(environment.router, prefix="/api")
+    application.include_router(data_pipeline.router, prefix="/api")
+    application.include_router(datasets.router, prefix="/api")
 
     if settings is not None:
         application.dependency_overrides[get_settings] = lambda: resolved_settings
